@@ -1,0 +1,537 @@
+:root {
+  --bg: #F4F6F5;
+  --text: #1D2B36;
+  --text-muted: #5E6B75;
+  --accent-sun: #E3A233;
+  --accent-terrain: #2F6B5A;
+  --error: #B23A48;
+  --surface: #FFFFFF;
+  --border: #D9DFDC;
+  --panel-width: 360px;
+  --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--panel-width) 1fr;
+  min-height: 0;
+}
+
+/* Project bar (V2-4b) ----------------------------------------------------------------- */
+.projectbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.brand { margin: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
+.brand .subtitle { margin-left: 0.4rem; font-size: 0.9rem; font-weight: 400; }
+.project-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.4rem 0.6rem; }
+.field { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.75rem; color: var(--text-muted); }
+.projectbar select,
+.projectbar input,
+.projectbar button,
+.site input,
+.paste textarea,
+.paste button {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+}
+/* Own arrow instead of the native look: Safari ignores padding on a native select, which
+   made the selectors lower than the name box next to them. */
+.projectbar select {
+  max-width: 14rem;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 1.7rem;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%235E6B75' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.55rem center / 11px;
+}
+.projectbar select:disabled { color: var(--text-muted); cursor: default; }
+.projectbar input { width: 12rem; }
+.projectbar button, .paste button { font-weight: 500; cursor: pointer; }
+.projectbar button.primary { background: var(--accent-terrain); border-color: var(--accent-terrain); color: #FFFFFF; min-width: 7.5rem; }
+/* Everything is saved: the button says so in the accent colour instead of looking switched off. */
+.projectbar button.primary.saved:disabled { opacity: 1; background: var(--surface); color: var(--accent-terrain); cursor: default; }
+/* One project selector; the open project's name is edited right next to it. */
+.project-row { display: flex; align-items: center; gap: 0.3rem; }
+.project-row input {
+  padding-right: 1.7rem;
+  /* A small pencil: the name can be edited here. */
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13l.6-2.6L10.8 3.2a1 1 0 0 1 1.4 0l.6.6a1 1 0 0 1 0 1.4L5.6 12.4z' fill='none' stroke='%235E6B75' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.5rem center / 14px;
+}
+.projectbar button.icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 0.35rem 0.5rem; color: var(--text-muted); }
+.projectbar button.icon-button:hover:not(:disabled) { color: var(--error); border-color: var(--error); }
+.save-status { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+.save-status:empty { display: none; }
+.save-status.error { color: var(--error); }
+/* Announced to screen readers, but the Kaydet button already shows it. */
+.save-status.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Site, paste and tabs ------------------------------------------------------------------ */
+.paste { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+.paste summary { cursor: pointer; font-weight: 500; color: var(--accent-terrain); }
+.paste[open] { display: grid; gap: 0.4rem; }
+.paste label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem; }
+.paste textarea { width: 100%; resize: vertical; font-variant-numeric: tabular-nums; }
+.paste button { justify-self: start; }
+
+.site { border-top: 1px solid var(--border); padding-top: 0.75rem; display: grid; gap: 0.4rem; }
+.site[hidden] { display: none; }
+.site h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.site .field { font-size: 0.85rem; }
+.site input { width: 100%; }
+.site-head { display: flex; align-items: center; gap: 0.5rem; }
+.site-head input { flex: 1 1 auto; min-width: 0; width: auto; }
+.unsaved {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid #9A6510;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #7A4F0B;
+  vertical-align: middle;
+}
+.unsaved[hidden] { display: none; }
+.saved-badge { font-size: 0.75rem; font-weight: 500; color: var(--accent-terrain); }
+.saved-badge[hidden] { display: none; }
+.site #site-name { font-weight: 500; }
+.site-figures { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.3rem 0.5rem; margin: 0; }
+.site-figures[hidden] { display: none; }
+.site-figures .wide { grid-column: 1 / -1; }
+.site-figures dt { color: var(--text-muted); font-size: 0.8rem; }
+.site-figures dd { margin: 0; font-weight: 500; color: var(--accent-terrain); }
+.site-figures .wide dd { font-size: 0.88rem; font-weight: 400; color: var(--text); }
+.disclaimer { border-left: 3px solid var(--border); padding-left: 0.5rem; }
+/* Method notes: one line until opened. */
+.method summary { cursor: pointer; font-size: 0.85rem; font-weight: 500; color: var(--accent-terrain); }
+.method[open] { display: grid; gap: 0.35rem; }
+.method[open] summary { margin-bottom: 0.1rem; }
+.method-figures { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+.method-figures div { display: flex; gap: 0.4rem; }
+.method-figures dd { margin: 0; }
+.method .note[hidden] { display: none; }
+/* The coordinate is shown once: while it is the open site's location point, the site summary has it. */
+.location.on-site .coords { display: none; }
+/* Place name, imagery date and the site summary read as one block while the point is the site's location point. */
+.location.on-site + .site { border-top: 0; padding-top: 0.35rem; }
+
+/* The tab bar stays at the top of the scrolling panel; the cards scroll under it. */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: -1.25rem; /* the panel's top padding: stick to the very top edge */
+  z-index: 2;
+  margin-top: -0.25rem;
+  padding-top: 0.25rem;
+  background: var(--bg);
+}
+.tabs[hidden] { display: none; }
+.tabs [role="tab"] {
+  font: inherit;
+  font-weight: 500;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent-terrain); }
+.tabpanel { display: flex; flex-direction: column; gap: 1rem; }
+.tabpanel[hidden] { display: none; }
+.tabpanel > .card:first-child { border-top: 0; padding-top: 0; }
+
+.panel {
+  position: relative; /* keeps visually hidden content inside the panel's scroll box */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* The panel scrolls instead of squeezing its children: the candidate list (overflow: hidden)
+   would otherwise shrink to zero height once the cards make the panel taller than the screen. */
+.panel > * { flex-shrink: 0; }
+
+.subtitle { margin: 0; color: var(--text-muted); }
+
+.search { display: flex; flex-direction: column; gap: 0.5rem; }
+.search input,
+.search button,
+.map-controls button {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+}
+.search button {
+  background: var(--accent-terrain);
+  border-color: var(--accent-terrain);
+  color: #FFFFFF;
+  font-weight: 500;
+  cursor: pointer;
+}
+button:disabled, input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* The darker shade of the sun colour: #E3A233 reaches only 2:1 on the panel, a focus ring needs 3:1. */
+:focus-visible { outline: 3px solid #9A6510; outline-offset: 2px; }
+
+.message {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--error);
+  background: #FBEFF1;
+  color: var(--error);
+}
+
+.hint { margin: 0; color: var(--text-muted); }
+
+.place-name { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.place-name:empty { display: none; }
+.place-name.pending { font-size: 1rem; font-weight: 400; color: var(--text-muted); }
+
+.swap { display: flex; flex-direction: column; gap: 0.5rem; }
+.swap[hidden] { display: none; }
+.swap p { margin: 0; }
+.swap button {
+  align-self: flex-start;
+  font: inherit;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent-terrain);
+  background: var(--surface);
+  color: var(--accent-terrain);
+  cursor: pointer;
+}
+
+.note { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+.candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.candidates[hidden] { display: none; }
+.candidates li + li { border-top: 1px solid var(--border); }
+.candidates button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.candidates button:hover,
+.candidates button:focus-visible { background: #EAF1EE; }
+.candidates button:focus-visible { outline-offset: -3px; }
+
+.card { border-top: 1px solid var(--border); padding-top: 0.9rem; }
+.card[hidden] { display: none; }
+.card h2 { margin: 0 0 0.5rem; font-size: 1.05rem; font-weight: 600; }
+.card-status { margin: 0; color: var(--text-muted); }
+.card-status:empty { display: none; }
+.card-status.error { color: var(--error); }
+
+.terrain-body { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+.terrain-body[hidden] { display: none; }
+.compass svg { display: block; width: 112px; height: 112px; }
+.terrain-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.terrain-table th, .terrain-table td { text-align: left; padding: 0.15rem 0.3rem 0.15rem 0; vertical-align: top; }
+.terrain-table thead th { color: var(--text-muted); font-weight: 500; font-size: 0.8rem; }
+.terrain-table tbody th { color: var(--text-muted); font-weight: 400; }
+.terrain-table td { color: var(--accent-terrain); font-weight: 500; }
+
+.solar-body { display: grid; gap: 0.6rem; }
+.solar-body[hidden] { display: none; }
+.solar-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; }
+.solar-figures dt { color: var(--text-muted); font-size: 0.85rem; }
+.solar-figures dd { margin: 0.1rem 0 0; font-size: 1.15rem; font-weight: 600; color: #9A6510; }
+.solar-chart { position: relative; height: 170px; }
+.solar-chart[hidden] { display: none; }
+.solar-table { border-collapse: collapse; font-size: 0.9rem; }
+.solar-table caption { text-align: left; color: var(--text-muted); font-size: 0.85rem; }
+.solar-table th, .solar-table td { text-align: left; padding: 0.1rem 0.6rem 0.1rem 0; font-weight: 400; }
+.solar-warnings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.solar-warnings[hidden] { display: none; }
+.solar-warnings li {
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--accent-sun);
+  background: #FBF3E4;
+  font-size: 0.88rem;
+}
+.solar-meta { margin: 0; display: grid; gap: 0.35rem; font-size: 0.88rem; }
+.solar-meta dt { color: var(--text-muted); }
+.solar-meta dd { margin: 0; }
+.horizon-body { display: grid; gap: 0.6rem; }
+.horizon-body[hidden] { display: none; }
+.horizon-figures dd { color: var(--accent-terrain); }
+.horizon-summary { display: grid; gap: 0.3rem; }
+.pv-body { display: grid; gap: 0.6rem; }
+.pv-body[hidden] { display: none; }
+.pv-figures dd.pv-svf { color: var(--text); }
+.pv-figures dd.pv-svf[hidden] { display: none; }
+.pv-figures dd.pv-sub { margin: 0.1rem 0 0; font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
+.horizon-chart { position: relative; height: 210px; }
+.horizon-chart[hidden] { display: none; }
+/* Suitability card (V2-5): score and confidence side by side, but visibly different fields. */
+.suit-body { display: grid; gap: 0.6rem; }
+.suit-body[hidden] { display: none; }
+.suit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; }
+.suit-label { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+.suit-value { margin: 0.05rem 0 0.3rem; font-size: 1.9rem; font-weight: 600; line-height: 1.1; color: var(--accent-terrain); }
+.suit-value small { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
+.suit-value.missing { font-size: 1.15rem; color: var(--text); }
+.suit-bar { height: 6px; border-radius: 3px; background: #DCE3DF; overflow: hidden; }
+.suit-bar[hidden] { display: none; }
+.suit-bar span { display: block; height: 100%; background: var(--accent-terrain); }
+.suit-confidence { min-width: 6.5rem; padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.suit-level { margin: 0.05rem 0 0; font-size: 1.05rem; font-weight: 600; }
+.suit-level[data-level="high"] { color: var(--accent-terrain); }
+.suit-level[data-level="medium"] { color: #7A4F0B; }
+.suit-level[data-level="low"] { color: var(--error); }
+.suit-missing { margin: 0; padding: 0.45rem 0.6rem; border-left: 3px solid var(--accent-sun); background: #FBF3E4; font-size: 0.88rem; }
+.suit-missing[hidden] { display: none; }
+.suit-reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.85rem; }
+.suit-reasons li { padding-left: 0.6rem; border-left: 3px solid var(--border); }
+.suit-reasons li.reason-medium { border-left-color: var(--accent-sun); }
+.suit-reasons li.reason-low { border-left-color: var(--error); }
+.suit-reasons li.reason-none { color: var(--text-muted); }
+.suit-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.suit-table caption { text-align: left; font-weight: 600; font-size: 0.92rem; padding-bottom: 0.2rem; }
+.suit-table th, .suit-table td { text-align: left; padding: 0.2rem 0.35rem 0.2rem 0; vertical-align: top; }
+.suit-table thead th { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; border-bottom: 1px solid var(--border); }
+.suit-table tbody th { font-weight: 500; }
+.suit-table tbody tr + tr > * { border-top: 1px solid #E8ECEA; }
+.suit-table .num-col { text-align: right; padding-right: 0; padding-left: 0.35rem; white-space: nowrap; }
+.suit-table td.num-col { color: var(--accent-terrain); font-weight: 500; }
+.suit-weights fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.35rem; }
+.suit-weights legend { padding: 0; margin-bottom: 0.3rem; font-weight: 600; font-size: 0.92rem; }
+.suit-inputs { display: grid; grid-template-columns: repeat(3, auto minmax(0, 1fr)); align-items: center; gap: 0.3rem 0.4rem; }
+.suit-inputs label { font-size: 0.85rem; color: var(--text-muted); }
+.suit-inputs input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+.suit-inputs input[aria-invalid="true"] { border-color: var(--error); }
+.suit-sum { margin: 0; font-size: 0.85rem; }
+.suit-sum.invalid { color: var(--error); }
+.suit-weights .card-status.error { margin-top: 0.4rem; padding: 0.45rem 0.6rem; border-left: 3px solid var(--error); background: #FBEFF1; font-size: 0.88rem; }
+.suit-weights .card-status[hidden] { display: none; }
+.suit-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
+.suit-actions button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent-terrain);
+  background: var(--surface);
+  color: var(--accent-terrain);
+  cursor: pointer;
+}
+.suit-actions button[type="submit"] { background: var(--accent-terrain); color: #FFFFFF; }
+.suit-actions button[hidden] { display: none; }
+.suit-weights .note:empty { display: none; }
+.suit-weights > .note { margin-top: 0.3rem; }
+.suit-subtitle { margin: 0.2rem 0 0; font-size: 0.92rem; font-weight: 600; }
+.suit-stats { margin: 0; display: grid; gap: 0.3rem; font-size: 0.88rem; }
+.suit-stats dt { color: var(--text-muted); font-size: 0.8rem; }
+.suit-stats dd { margin: 0; }
+.suit-method-body { display: grid; gap: 0.35rem; }
+.suit-method-body strong { font-weight: 600; color: var(--text); }
+#suit-record[hidden] { display: none; }
+
+.downloads { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.downloads a { color: var(--accent-terrain); font-weight: 500; }
+.note a { color: inherit; }
+
+.suggest-note { color: var(--text); }
+.imagery-date { margin-top: 0.35rem; }
+
+.attributions p { margin: 0; }
+.attributions a { color: inherit; }
+.attributions h2 { margin: 0 0 0.3rem; font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.attributions ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+.attributions { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+
+.coords { margin: 0; }
+.coords dt { color: var(--text-muted); font-size: 0.9rem; }
+.coords dd { margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 500; }
+
+.attributions { margin-top: auto; font-size: 0.8rem; color: var(--text-muted); }
+
+.num { font-variant-numeric: tabular-nums; }
+
+.map-wrap { position: relative; min-height: 0; }
+.map { position: absolute; inset: 0; background: #DDE3E0; }
+
+.map-bars {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 56px; /* clear of the navigation control */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.map-bars > * { pointer-events: auto; }
+/* Two groups of map tools: Görünüm (basemap, 2D/3D, tour) and Çizim (point, polygon, edit, delete, fit). */
+.map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(29, 43, 54, 0.25);
+}
+.group-label {
+  padding: 0 0.4rem 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+/* At the bottom of the map, so it never covers the area being drawn on. */
+.map-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  font-size: 0.85rem;
+  box-shadow: 0 1px 3px rgba(29, 43, 54, 0.2);
+}
+.map-hint[hidden] { display: none; }
+.map-controls button {
+  padding: 0.35rem 0.65rem;
+  border-color: transparent;
+  font-weight: 500;
+  cursor: pointer;
+}
+.map-controls button:hover:not(:disabled) { background: #EAF1EE; }
+/* The basemap and 2D/3D buttons are labelled with what they switch to, so pressed gets a light accent fill
+   (not the full fill of an open mode): #2F6B5A on #DCEAE4 is 5.0:1. */
+#basemap-toggle[aria-pressed="true"],
+#view-toggle[aria-pressed="true"] { background: #DCEAE4; border-color: var(--accent-terrain); color: var(--accent-terrain); }
+/* The open mode (drawing tool, running tour) is filled, not only coloured: white on #2F6B5A is 6.5:1. */
+.map-tools button[aria-pressed="true"],
+#orbit-toggle[aria-pressed="true"],
+.map-tools button[aria-pressed="true"]:hover,
+#orbit-toggle[aria-pressed="true"]:hover { background: var(--accent-terrain); border-color: var(--accent-terrain); color: #FFFFFF; }
+
+.map-error {
+  position: absolute;
+  inset: auto 16px 16px 16px;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+
+.maplibregl-ctrl-attrib { font-family: var(--font); font-size: 11px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .projectbar { padding: 0.35rem 0.5rem; gap: 0.25rem; }
+  .brand { font-size: 1rem; }
+  .brand .subtitle { display: none; }
+  .project-fields {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "project project" "site save";
+    gap: 0.3rem;
+  }
+  .f-project { grid-area: project; }
+  .f-site { grid-area: site; }
+  #save-button { grid-area: save; min-width: 6.5rem; }
+  .project-row > select, .project-row > input { flex: 1 1 0; }
+  /* The labels stay for screen readers; on a phone the fields say what they are. */
+  .project-fields .field > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .projectbar select, .projectbar input { max-width: none; width: 100%; min-width: 0; }
+  .projectbar select, .projectbar input, .projectbar button { font-size: 0.85rem; padding: 0.3rem 0.45rem; }
+  .projectbar select, .project-row input { padding-right: 1.6rem; }
+  .map-bars { gap: 5px; }
+  .map-controls { gap: 1px; padding: 2px; }
+  .map-controls button { padding: 0.25rem 0.45rem; font-size: 0.8rem; }
+  .group-label { display: none; }
+  .map-hint { font-size: 0.78rem; bottom: 40px; }
+  .layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .map-wrap { grid-row: 1; }
+  .panel {
+    grid-row: 2;
+    max-height: 50dvh;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+  }
+}

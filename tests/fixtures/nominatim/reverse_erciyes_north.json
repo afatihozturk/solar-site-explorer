@@ -1,0 +1,31 @@
+{
+ "place_id": 208773727,
+ "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+ "osm_type": "relation",
+ "osm_id": 7761775,
+ "lat": "38.6461738",
+ "lon": "35.4493925",
+ "category": "boundary",
+ "type": "administrative",
+ "place_rank": 16,
+ "importance": 0.1679799034751623,
+ "addresstype": "suburb",
+ "name": "Yukarı Mahallesi",
+ "display_name": "Yukarı Mahallesi, Hacılar, Kayseri, İç Anadolu Bölgesi, 38310, Türkiye",
+ "address": {
+  "suburb": "Yukarı Mahallesi",
+  "town": "Hacılar",
+  "province": "Kayseri",
+  "ISO3166-2-lvl4": "TR-38",
+  "region": "İç Anadolu Bölgesi",
+  "postcode": "38310",
+  "country": "Türkiye",
+  "country_code": "tr"
+ },
+ "boundingbox": [
+  "38.5320750",
+  "38.6710992",
+  "35.4145181",
+  "35.4814814"
+ ]
+}

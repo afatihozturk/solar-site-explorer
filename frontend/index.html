@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GridLens · Arazi GES ön değerlendirme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- Terra Draw (V2-4b): the adapter imports "terra-draw" by name, so both are pinned here. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "terra-draw": "https://cdn.jsdelivr.net/npm/terra-draw@1.39.0/dist/terra-draw.modern.js",
+        "terra-draw-maplibre-gl-adapter": "https://cdn.jsdelivr.net/npm/terra-draw-maplibre-gl-adapter@1.5.0/dist/terra-draw-maplibre-gl-adapter.modern.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="projectbar">
+    <h1 class="brand">GridLens <span class="subtitle">Arazi GES ön değerlendirme</span></h1>
+    <div class="project-fields" role="group" aria-label="Proje ve saha">
+      <div class="field f-project">
+        <span id="project-label">Proje</span>
+        <div class="project-row">
+          <select id="project-select" aria-labelledby="project-label"><option value="">Yeni proje</option></select>
+          <label class="visually-hidden" for="project-name">Proje adı</label>
+          <input id="project-name" type="text" maxlength="120" value="Yeni proje" autocomplete="off" title="Proje adı (düzenlenebilir)">
+          <button type="button" id="delete-project" class="icon-button" aria-label="Projeyi sil" title="Projeyi sil" disabled>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 2h4M2.5 4h11M4 4l.7 9.2a1 1 0 0 0 1 .8h4.6a1 1 0 0 0 1-.8L12 4M6.5 6.5v5M9.5 6.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <label class="field f-site">
+        <span>Saha</span>
+        <select id="site-select" disabled><option value="">Saha yok</option></select>
+      </label>
+      <button type="button" id="save-button" class="primary" disabled>Kaydet</button>
+    </div>
+    <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" aria-label="Konum, saha ve analiz">
+
+      <form class="search" id="search-form" autocomplete="off" novalidate>
+        <label class="visually-hidden" for="search-input">Adres ya da koordinat</label>
+        <input id="search-input" name="q" type="text" inputmode="text" placeholder="Adres ya da koordinat (ör. 36.95, 38.95)"
+          role="combobox" aria-autocomplete="list" aria-controls="candidates" aria-expanded="false">
+        <button type="submit" id="search-button">Konumu göster</button>
+        <p class="note">Yazdıklarınız öneri için Photon'a (komoot), aramada OpenStreetMap Nominatim'e gönderilir.</p>
+        <p class="note suggest-note" id="suggest-note" role="status" hidden></p>
+      </form>
+
+      <ul class="candidates" id="candidates" aria-label="Adres adayları" hidden></ul>
+
+      <details class="paste" id="paste">
+        <summary>Saha koordinatlarını yapıştır</summary>
+        <label for="paste-input">Her satıra bir köşe (enlem, boylam) ya da GeoJSON Polygon</label>
+        <textarea id="paste-input" rows="5" spellcheck="false" placeholder="36.9487, 38.9477&#10;36.9487, 38.9522&#10;36.9514, 38.9522&#10;36.9514, 38.9477"></textarea>
+        <button type="button" id="paste-button">Sahayı göster</button>
+        <p class="note">Satır biçimleri koordinat kutusundakilerle aynı: 39.92, 32.85 · 39.92 32.85 · 39,92 32,85 · 39,92; 32,85. GeoJSON'da sıra [boylam, enlem].</p>
+      </details>
+
+      <p class="message" id="message" role="alert" hidden></p>
+
+      <div class="swap" id="swap" role="status" aria-live="polite" hidden>
+        <p>Enlem ile boylamı yer değiştirmek ister misiniz?</p>
+        <button type="button" id="swap-button">Evet, yer değiştir</button>
+      </div>
+
+      <section class="location" id="location" aria-live="polite">
+        <p class="hint" id="hint">Haritaya tıklayın ya da bir adres veya koordinat yazın.</p>
+        <p class="place-name" id="place-name"></p>
+        <dl class="coords" id="coords" hidden>
+          <dt>Seçilen nokta</dt>
+          <dd class="num" id="coords-value"></dd>
+        </dl>
+        <p class="note imagery-date" id="imagery-date" hidden></p>
+      </section>
+
+      <section class="site" id="site-section" aria-labelledby="site-title" hidden>
+        <div class="site-head">
+          <h2 id="site-title">Saha</h2>
+          <label class="visually-hidden" for="site-name">Saha adı</label>
+          <input id="site-name" type="text" maxlength="120" autocomplete="off" title="Saha adı (düzenlenebilir)">
+          <span class="unsaved" id="site-unsaved" hidden>kaydedilmedi</span>
+          <span class="saved-badge" id="site-saved" hidden>kaydedildi</span>
+        </div>
+        <p class="card-status" id="site-status" role="status"></p>
+        <div class="swap" id="site-swap" hidden>
+          <p role="status">Enlem ile boylamı yer değiştirmek ister misiniz?</p>
+          <button type="button" id="site-swap-button">Evet, yer değiştir</button>
+        </div>
+        <dl class="site-figures" id="site-figures" hidden>
+          <div><dt>Alan</dt><dd class="num" id="site-area"></dd></div>
+          <div><dt>Çevre</dt><dd class="num" id="site-perimeter"></dd></div>
+          <div class="wide"><dt>Konum noktası</dt><dd class="num" id="site-location"></dd></div>
+        </dl>
+        <ul class="solar-warnings" id="site-warnings" hidden></ul>
+        <p class="note disclaimer" id="site-disclaimer">Teknik ön değerlendirmedir; kadastro, imar, izin ve şebeke bağlantısı ayrıca doğrulanmalıdır.</p>
+        <details class="method" id="site-method">
+          <summary>Yöntem ve sınırlar</summary>
+          <dl class="method-figures">
+            <div><dt>Köşe</dt><dd class="num" id="site-vertices"></dd></div>
+          </dl>
+          <p class="note" id="cards-note" hidden></p>
+          <p class="note" id="site-note" hidden></p>
+          <p class="note">GridLens teknik ön değerlendirme sağlar. Kadastro, mülkiyet, imar, çevresel izinler, şebeke bağlantısı ve diğer resmi uygunluk süreçleri ayrıca doğrulanmalıdır.</p>
+        </details>
+      </section>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="Analiz" hidden>
+        <button type="button" role="tab" id="tab-terrain" aria-controls="panel-terrain" aria-selected="true">Arazi</button>
+        <button type="button" role="tab" id="tab-production" aria-controls="panel-production" aria-selected="false" tabindex="-1">Üretim</button>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-terrain" aria-labelledby="tab-terrain">
+
+      <section class="card" id="terrain-card" aria-labelledby="terrain-title" hidden>
+        <h2 id="terrain-title">Arazi</h2>
+        <p class="card-status" id="terrain-status" role="status"></p>
+        <div class="terrain-body" id="terrain-body" hidden>
+          <div class="compass" id="compass"></div>
+          <table class="terrain-table">
+            <thead>
+              <tr><th scope="col"><span class="visually-hidden">Ölçü</span></th><th scope="col">Nokta</th><th scope="col">100 m çevre</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Rakım</th><td class="num" id="t-elev-point"></td><td class="num" id="t-elev-area"></td></tr>
+              <tr><th scope="row">Eğim</th><td class="num" id="t-slope-point"></td><td class="num" id="t-slope-area"></td></tr>
+              <tr><th scope="row">Baktığı yön</th><td class="num" id="t-aspect-point"></td><td class="num" id="t-aspect-area"></td></tr>
+            </tbody>
+          </table>
+          <p class="note" id="terrain-source"></p>
+        </div>
+      </section>
+
+      <section class="card" id="suit-card" aria-labelledby="suit-title" hidden>
+        <h2 id="suit-title">Uygunluk puanı</h2>
+        <p class="card-status" id="suit-status" role="status"></p>
+        <div class="suit-body" id="suit-body" hidden>
+          <p class="note suit-scope" id="suit-scope"></p>
+          <div class="suit-head">
+            <div class="suit-score">
+              <p class="suit-label" id="suit-score-label">Toplam puan</p>
+              <p class="suit-value num" id="suit-score"></p>
+              <div class="suit-bar" id="suit-bar" aria-hidden="true"><span id="suit-bar-fill"></span></div>
+            </div>
+            <div class="suit-confidence">
+              <p class="suit-label">Güven</p>
+              <p class="suit-level" id="suit-level"></p>
+            </div>
+          </div>
+          <p class="suit-missing" id="suit-missing" hidden></p>
+          <p class="note" id="suit-confidence-note">Güven, puanın ne kadar sağlam veriye dayandığını gösterir; puanın parçası değildir.</p>
+          <ul class="suit-reasons" id="suit-reasons" aria-label="Güven düzeyinin nedenleri"></ul>
+          <table class="suit-table">
+            <caption>Bileşenler</caption>
+            <thead>
+              <tr><th scope="col">Bileşen</th><th scope="col">Ham değer</th><th scope="col" class="num-col">Puan</th><th scope="col" class="num-col">Ağırlık</th><th scope="col" class="num-col">Katkı</th></tr>
+            </thead>
+            <tbody id="suit-components"></tbody>
+          </table>
+          <form class="suit-weights" id="suit-weights" novalidate>
+            <fieldset>
+              <legend>Ağırlıklar</legend>
+              <div class="suit-inputs">
+                <label for="suit-w-slope">Eğim</label>
+                <input id="suit-w-slope" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="suit-w-sum suit-w-help suit-w-error">
+                <label for="suit-w-aspect">Bakı</label>
+                <input id="suit-w-aspect" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="suit-w-sum suit-w-help suit-w-error">
+                <label for="suit-w-energy">Enerji</label>
+                <input id="suit-w-energy" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="suit-w-sum suit-w-help suit-w-error">
+              </div>
+              <p class="suit-sum num" id="suit-w-sum"></p>
+              <p class="note" id="suit-w-help"></p>
+            </fieldset>
+            <p class="card-status error" id="suit-w-error" role="alert" hidden></p>
+            <div class="suit-actions">
+              <button type="submit" id="suit-w-apply">Puanı yeniden hesapla</button>
+              <button type="button" id="suit-w-reset" hidden>Varsayılan ağırlıklar</button>
+            </div>
+            <p class="note" id="suit-w-status" role="status"></p>
+          </form>
+          <h3 class="suit-subtitle">Arazi istatistikleri</h3>
+          <dl class="suit-stats" id="suit-stats"></dl>
+          <p class="note disclaimer" id="suit-disclaimer">Bu skor hukuki uygunluk, imar izni ya da yatırım garantisi değildir.</p>
+          <details class="method" id="suit-method">
+            <summary>Yöntem ve eşikler</summary>
+            <div class="suit-method-body" id="suit-method-body"></div>
+          </details>
+          <p class="note" id="suit-record" hidden></p>
+        </div>
+      </section>
+
+      <section class="card" id="horizon-card" aria-labelledby="horizon-title" hidden>
+        <h2 id="horizon-title">Ufuk</h2>
+        <p class="card-status" id="horizon-status" role="status"></p>
+        <div class="horizon-body" id="horizon-body" hidden>
+          <dl class="solar-figures horizon-figures">
+            <div><dt>En yüksek ufuk</dt><dd class="num" id="h-max"></dd></div>
+            <div><dt>Güneş arazi arkasında</dt><dd class="num" id="h-blocked"></dd></div>
+          </dl>
+          <div class="horizon-summary" id="h-summary"></div>
+          <div class="horizon-chart" id="horizon-chart-wrap">
+            <canvas id="horizon-chart" role="img" aria-label="Ufuk profili ve gündönümü güneş yolları; değerler aşağıdaki tabloda" aria-describedby="horizon-table-caption"></canvas>
+          </div>
+          <table class="visually-hidden" id="horizon-table">
+            <caption id="horizon-table-caption">Arazi ufku, 15°'lik yönlerde (derece)</caption>
+            <thead><tr><th scope="col">Yön</th><th scope="col">GridLens</th><th scope="col">PVGIS</th></tr></thead>
+            <tbody id="horizon-table-body"></tbody>
+          </table>
+          <ul class="solar-warnings" id="horizon-warnings" hidden></ul>
+          <p class="note" id="h-pvgis"></p>
+          <p class="note" id="h-source"></p>
+        </div>
+      </section>
+
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-production" aria-labelledby="tab-production" hidden>
+      <section class="card" id="solar-card" aria-labelledby="solar-title" hidden>
+        <h2 id="solar-title">Güneş</h2>
+        <p class="card-status" id="solar-status" role="status"></p>
+        <div class="solar-body" id="solar-body" hidden>
+          <dl class="solar-figures">
+            <div><dt>Yıllık yatay ışınım</dt><dd class="num" id="s-annual"></dd></div>
+            <div><dt>Günlük ortalama</dt><dd class="num" id="s-daily"></dd></div>
+          </dl>
+          <p class="note" id="s-period"></p>
+          <div class="solar-chart" id="solar-chart-wrap">
+            <canvas id="solar-chart" role="img" aria-label="Aylık yatay ışınım çubuk grafiği; değerler aşağıdaki tabloda" aria-describedby="solar-table-caption"></canvas>
+          </div>
+          <table class="visually-hidden" id="solar-table">
+            <caption id="solar-table-caption">Aylık yatay ışınım (kWh/m²)</caption>
+            <thead><tr><th scope="col">Ay</th><th scope="col">Işınım</th></tr></thead>
+            <tbody id="solar-table-body"></tbody>
+          </table>
+          <ul class="solar-warnings" id="solar-warnings" hidden></ul>
+          <dl class="solar-meta">
+            <div><dt>Veri kaynağı</dt><dd id="s-source"></dd></div>
+            <div><dt>Eksiksizlik</dt><dd class="num" id="s-completeness"></dd></div>
+          </dl>
+          <p class="downloads">
+            <a id="csv-link" href="#" download>Saatlik veriyi indir (CSV)</a>
+            <a id="csv-excel-link" href="#" download>Excel için (CSV)</a>
+          </p>
+          <p class="card-status error" id="csv-error" role="alert" hidden></p>
+          <p class="note">
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>
+            (<a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener">CC BY 4.0</a>).
+            Surface radiation data was provided by the EUMETSAT Satellite Application Facility on Land Surface Analysis (LSA SAF; Trigo et al., 2011).
+            <span id="s-c3s">Contains modified Copernicus Climate Change Service information (ERA5).</span>
+            Yıllık, günlük ve aylık değerler saatlik veriden bu uygulamada türetilmiştir.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" id="pv-card" aria-labelledby="pv-title" hidden>
+        <h2 id="pv-title">Üretim</h2>
+        <p class="card-status" id="pv-status" role="status"></p>
+        <div class="pv-body" id="pv-body" hidden>
+          <p class="note">1 kWp için tahmini yıllık üretim (kWh/kWp), ufuk gölgesi dahil.</p>
+          <dl class="solar-figures pv-figures">
+            <div><dt id="pv-fixed-label">Güneye bakan sabit sehpa</dt><dd class="num" id="pv-fixed"></dd><dd class="pv-sub" id="pv-fixed-loss"></dd><dd class="pv-sub pv-svf" id="pv-fixed-svf" hidden></dd></div>
+            <div><dt id="pv-parallel-label">Araziye paralel</dt><dd class="num" id="pv-parallel"></dd><dd class="pv-sub" id="pv-parallel-loss"></dd><dd class="pv-sub pv-svf" id="pv-parallel-svf" hidden></dd></div>
+          </dl>
+          <div class="solar-chart" id="pv-chart-wrap">
+            <canvas id="pv-chart" role="img" aria-label="Aylık üretim çubuk grafiği, iki montaj; değerler aşağıdaki tabloda" aria-describedby="pv-table-caption"></canvas>
+          </div>
+          <table class="visually-hidden" id="pv-table">
+            <caption id="pv-table-caption">Aylık üretim (kWh/kWp)</caption>
+            <thead><tr><th scope="col">Ay</th><th scope="col">Sabit sehpa</th><th scope="col">Araziye paralel</th></tr></thead>
+            <tbody id="pv-table-body"></tbody>
+          </table>
+          <ul class="solar-warnings" id="pv-warnings" hidden></ul>
+          <p class="note" id="pv-quality"></p>
+          <p class="downloads">
+            <a id="pv-csv-link" href="#" download>Saatlik üretimi indir (CSV)</a>
+            <a id="pv-csv-excel-link" href="#" download>Excel için (CSV)</a>
+          </p>
+          <p class="card-status error" id="pv-csv-error" role="alert" hidden></p>
+          <p class="note" id="pv-model"></p>
+        </div>
+      </section>
+
+      </div>
+
+      <footer class="attributions" id="attributions" aria-labelledby="attributions-title">
+        <h2 id="attributions-title">Veri kaynakları</h2>
+        <ul>
+          <li>Konum adları ve adres araması: Nominatim, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları (ODbL). Öneriler: <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> (komoot), OpenStreetMap verisi.</li>
+          <li>Arazi: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Doğu sınırındaki karolarda ve ufkun uzak bölümünde: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</li>
+          <li>Güneş: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (<a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener">CC BY 4.0</a>). Surface radiation data was provided by the EUMETSAT Satellite Application Facility on Land Surface Analysis (LSA SAF; Trigo et al., 2011). <span id="attr-c3s">Contains modified Copernicus Climate Change Service information (ERA5).</span> Yıllık, günlük ve aylık değerler saatlik veriden bu uygulamada türetilmiştir.</li>
+          <li>Ufuk karşılaştırması: <a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en" target="_blank" rel="noopener">PVGIS</a> © European Communities, 2001-2026 (JRC). Güneş konumu ve üretim modeli: <a href="https://pvlib-python.readthedocs.io" target="_blank" rel="noopener">pvlib</a> (BSD-3-Clause). Ufuk, güneş yolları ve üretim tahmini bu uygulamada hesaplanmıştır.</li>
+          <li id="attr-satellite">Uydu görüntüsü: yükleniyor…</li>
+          <li>Sokak haritası: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları. 3D arazi ve gölgelendirme: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen</a> terrain tiles; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.</li>
+          <li>Sınırlar: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> (kamu malı).</li>
+        </ul>
+      </footer>
+    </aside>
+
+    <section class="map-wrap" aria-label="Harita">
+      <div class="map" id="map"></div>
+      <div class="map-bars">
+        <div class="map-controls map-view" role="group" aria-label="Görünüm">
+          <span class="group-label" aria-hidden="true">Görünüm</span>
+          <button type="button" id="basemap-toggle" aria-pressed="false">Sokak haritası</button>
+          <button type="button" id="view-toggle" aria-pressed="false">3D</button>
+          <button type="button" id="orbit-toggle" aria-pressed="false" disabled>Etrafında dön</button>
+        </div>
+        <div class="map-controls map-tools" role="group" aria-label="Çizim">
+          <span class="group-label" aria-hidden="true">Çizim</span>
+          <button type="button" id="tool-point" aria-pressed="true">Nokta seç</button>
+          <button type="button" id="tool-draw" aria-pressed="false" disabled>Poligon çiz</button>
+          <button type="button" id="tool-edit" aria-pressed="false" disabled>Düzenle</button>
+          <button type="button" id="tool-delete" disabled>Sil</button>
+          <button type="button" id="tool-fit" disabled>Sığdır</button>
+        </div>
+      </div>
+      <p class="map-hint" id="draw-hint" role="status" hidden></p>
+      <p class="map-error" id="map-error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

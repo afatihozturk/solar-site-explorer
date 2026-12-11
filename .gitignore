@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local configuration
+.env
+
+# Runtime cache
+data/cache/
+
+# macOS
+.DS_Store
+
+# Raw V2 research export (JSON); the cleaned version is docs/V2_PLAN.md
+/GridLens V2*Implementation Plan*
+
+# Benchmark outputs (scripts/benchmark_horizon.py); the tables are in docs/
+data/benchmark/
+
+# Project database (V2-4a); tests use a temporary one
+data/*.sqlite3
+data/*.sqlite3-journal
+data/*.sqlite3-wal
+data/*.sqlite3-shm

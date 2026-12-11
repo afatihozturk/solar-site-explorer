@@ -1,0 +1,66 @@
+[
+ {
+  "place_id": 209597302,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 6777210,
+  "lat": "39.9215522",
+  "lon": "32.8517202",
+  "category": "boundary",
+  "type": "administrative",
+  "place_rank": 16,
+  "importance": 0.371773638720501,
+  "addresstype": "suburb",
+  "name": "Kızılay Mahallesi",
+  "display_name": "Kızılay Mahallesi, Ankara, Çankaya, Ankara, İç Anadolu Bölgesi, Türkiye",
+  "address": {
+   "suburb": "Kızılay Mahallesi",
+   "city": "Ankara",
+   "town": "Çankaya",
+   "province": "Ankara",
+   "ISO3166-2-lvl4": "TR-06",
+   "region": "İç Anadolu Bölgesi",
+   "country": "Türkiye",
+   "country_code": "tr"
+  },
+  "boundingbox": [
+   "39.9192802",
+   "39.9267284",
+   "32.8471901",
+   "32.8552154"
+  ]
+ },
+ {
+  "place_id": 209684090,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 10286730972,
+  "lat": "39.9206132",
+  "lon": "32.8540559",
+  "category": "place",
+  "type": "quarter",
+  "place_rank": 20,
+  "importance": 0.371773638720501,
+  "addresstype": "quarter",
+  "name": "Kızılay",
+  "display_name": "Kızılay, Devlet Mahallesi, Ankara, Çankaya, Ankara, İç Anadolu Bölgesi, 06420, Türkiye",
+  "address": {
+   "quarter": "Kızılay",
+   "suburb": "Devlet Mahallesi",
+   "city": "Ankara",
+   "town": "Çankaya",
+   "province": "Ankara",
+   "ISO3166-2-lvl4": "TR-06",
+   "region": "İç Anadolu Bölgesi",
+   "postcode": "06420",
+   "country": "Türkiye",
+   "country_code": "tr"
+  },
+  "boundingbox": [
+   "39.9106132",
+   "39.9306132",
+   "32.8440559",
+   "32.8640559"
+  ]
+ }
+]

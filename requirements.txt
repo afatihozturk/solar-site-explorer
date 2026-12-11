@@ -1,0 +1,11 @@
+fastapi==0.162.0
+uvicorn==0.54.0
+httpx==0.28.1
+numpy==2.5.4
+pandas==3.1.1
+rasterio==1.5.2
+shapely==2.2.0
+python-dotenv==1.2.4
+pytest==9.2.0
+pvlib==0.16.1
+pyproj==3.8.0

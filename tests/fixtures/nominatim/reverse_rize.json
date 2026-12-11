@@ -1,0 +1,30 @@
+{
+ "place_id": 207770736,
+ "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+ "osm_type": "relation",
+ "osm_id": 15589214,
+ "lat": "41.0197362",
+ "lon": "40.5188763",
+ "category": "boundary",
+ "type": "administrative",
+ "place_rank": 16,
+ "importance": 0.18673113984893563,
+ "addresstype": "neighbourhood",
+ "name": "Yeniköy Mahallesi",
+ "display_name": "Yeniköy Mahallesi, Rize Merkez, Rize, Karadeniz Bölgesi, Türkiye",
+ "address": {
+  "neighbourhood": "Yeniköy Mahallesi",
+  "city": "Rize Merkez",
+  "province": "Rize",
+  "ISO3166-2-lvl4": "TR-53",
+  "region": "Karadeniz Bölgesi",
+  "country": "Türkiye",
+  "country_code": "tr"
+ },
+ "boundingbox": [
+  "41.0061073",
+  "41.0291896",
+  "40.5117524",
+  "40.5231208"
+ ]
+}
